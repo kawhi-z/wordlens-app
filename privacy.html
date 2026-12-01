@@ -31,7 +31,7 @@
       <p>Eye-contact tracking (Apple Vision), Studio Glow lighting (CoreImage/Metal), speaking pace (WPM), vocal energy, and filler-word detection run locally on your iPhone. When you choose <strong>Smart Cloud Coach</strong> (default), short text transcripts of your practice turns are transmitted over HTTPS to generate contextual AI audience follow-ups and phrasing rewrites. If you explicitly turn on <strong>Visual Framing Analysis</strong> in Settings, temporary low-resolution snapshots are analyzed strictly in memory and immediately discarded — never stored or used to train models. You can switch to <strong>100% On-Device Private</strong> mode at any time in Settings to disable all cloud AI calls.</p>
 
       <h3 style="margin-top:20px;">3. Subscriptions &amp; Anonymous Product Analytics</h3>
-      <p>In-app purchases and subscriptions are processed by Apple App Store (and optionally verified via RevenueCat / Superwall without collecting your name or email). Anonymous, non-tracking product interaction events (such as screen flow completion) may be collected via PostHog to improve app stability and onboarding quality. We set <code>NSPrivacyTracking = false</code> and never track you across other apps or websites.</p>
+      <p>In-app purchases and subscriptions are processed by Apple App Store (and verified via RevenueCat / Superwall without collecting your name or email). To improve onboarding flow, coaching quality, and app stability, CamReady collects anonymous, non-tracking usage analytics (device model, iOS version, language/region, an app-scoped random install ID, and in-app interaction events — never your scripts, recordings, or spoken transcripts) via our first-party analytics service and optional PostHog telemetry. We set <code>NSPrivacyTracking = false</code> and never track you across other apps or websites. You can turn off <strong>Usage Analytics</strong> anytime in <strong>Settings › AI Coach &amp; Privacy</strong>, which immediately stops collection and clears analytics records for your device.</p>
 
       <h3 style="margin-top:20px;">4. One-Tap Data Deletion</h3>
       <p>You can permanently delete all local coaching reports, recordings, and progress anytime via <strong>Settings › Privacy &amp; Legal › Delete All Local Recordings &amp; Reports</strong>, or by uninstalling the app.</p>
@@ -52,7 +52,7 @@
       <p>眼神接触追踪（Vision）、60fps 自然美颜（Metal/CoreImage）、语速、声音能量与口头禅统计均在 iPhone 端侧完成。启用「智能云端教练」时，仅通过 HTTPS 加密发送瞬时文本转写用于生成追问与逐句改写建议；只有你在设置中<strong>手动开启「画面构图视觉分析」</strong>时，才会在内存中瞬时分析低清分析帧并立即丢弃，绝不落盘、绝不用于模型训练。你可随时在「设置 › AI 教练与隐私」切换为 <strong>100% 纯端侧离线隐私模式</strong>。</p>
 
       <h3 style="margin-top:20px;">3. 订阅与匿名体验分析</h3>
-      <p>应用内购买由 Apple App Store 处理，不追踪你的跨应用广告行为（<code>NSPrivacyTracking = false</code>），不出售任何个人数据。</p>
+      <p>应用内购买由 Apple App Store 处理（并通过 RevenueCat / Superwall 校验订阅状态，不采集姓名或邮箱）。为持续优化引导流程、教练体验与稳定性，CamReady 会采集匿名的产品使用数据（设备型号、系统版本、语言/地区、仅限本 App 的随机安装 ID 与页面/功能交互事件，绝不采集你的稿件内容、录音或视频）。我们承诺不进行跨 App 广告追踪（<code>NSPrivacyTracking = false</code>），不出售任何个人数据。你可随时在「<strong>设置 › AI 教练与隐私 › 产品使用分析</strong>」一键关闭，关闭后立即停止采集并请求清空本设备的服务端分析数据。</p>
 
       <h3 style="margin-top:20px;">4. 一键彻底删除数据</h3>
       <p>你可随时在 App 内「设置 › 隐私与合规 › 一键删除本机全部录像与报告」永久清除所有本地数据。如有任何疑问请联系 <a href="mailto:zkawhi@163.com">zkawhi@163.com</a>。</p>
