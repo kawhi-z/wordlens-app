@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech Length &amp; WPM Pace Calculator — CamReady</title>
+<meta name="description" content="Calculate exact speaking time from any video script, presentation, or interview answer. Check 3-second hook length and optimal WPM pacing instantly.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="../"><span class="brand-dot"></span>CamReady</a>
+    <nav class="nav-links">
+      <a href="../#tools">All Free Tools</a>
+      <a href="filler-counter.html">Filler Counter</a>
+      <a href="teleprompter.html">Teleprompter</a>
+      <a href="star-checker.html">STAR Checker</a>
+      <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/id6837192625">Get iOS App</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container" style="padding:40px 22px 68px;max-width:860px;">
+  <span class="eyebrow">Free Browser Tool · Instant Script Timing</span>
+  <h1 style="margin:0 0 10px;font-size:clamp(1.8rem,4vw,2.7rem);">Speech Length &amp; WPM Calculator</h1>
+  <p class="sub">Paste your talking points or video script to calculate exact on-camera runtime across Slow, Conversational, and Energetic cadences.</p>
+
+  <div class="tool-box">
+    <textarea id="script" rows="8" placeholder="Paste your English or Chinese script here to calculate speaking duration..."></textarea>
+
+    <div class="stats-grid">
+      <div class="stat-tile"><div id="idealDur" class="stat-val">0:00</div><div class="stat-lbl">Ideal Pace (140 WPM)</div></div>
+      <div class="stat-tile"><div id="slowDur" class="stat-val">0:00</div><div class="stat-lbl">Calm / Executive (115)</div></div>
+      <div class="stat-tile"><div id="fastDur" class="stat-val">0:00</div><div class="stat-lbl">High-Energy Short (165)</div></div>
+      <div class="stat-tile"><div id="unitCount" class="stat-val">0</div><div class="stat-lbl">Words / Characters</div></div>
+    </div>
+
+    <div id="hookCheck" class="card" style="background:var(--surface-raised);margin-top:12px;">
+      <strong>3-Second Opening Hook Preview:</strong>
+      <p id="hookPreview" style="margin-top:6px;">Paste your script above to see exactly what viewers hear in the critical first 3 seconds.</p>
+    </div>
+  </div>
+
+  <div class="cta-banner">
+    <div>
+      <h3 style="margin:0 0 6px;">Read Scripts While Looking Straight Into the Lens</h3>
+      <p style="margin:0;color:var(--muted);">CamReady includes a voice-follow teleprompter that pauses when you pause, plus real-time eye-contact scoring on iPhone.</p>
+    </div>
+    <a class="btn btn-primary" href="https://apps.apple.com/app/id6837192625">Download CamReady iOS</a>
+  </div>
+</main>
+
+<script>
+const el = document.getElementById("script");
+function fmt(sec) {
+  sec = Math.max(0, Math.round(sec));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+}
+function calc() {
+  const txt = el.value.trim();
+  const han = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
+  const words = (txt.match(/[A-Za-z0-9']+/g) || []);
+  const isZh = han > words.length;
+  const n = isZh ? han : words.length;
+
+  const slowRate = isZh ? 190 : 115;
+  const idealRate = isZh ? 235 : 140;
+  const fastRate = isZh ? 280 : 165;
+
+  document.getElementById("unitCount").textContent = n;
+  document.getElementById("slowDur").textContent = fmt(n / slowRate * 60);
+  document.getElementById("idealDur").textContent = fmt(n / idealRate * 60);
+  document.getElementById("fastDur").textContent = fmt(n / fastRate * 60);
+
+  const hook = document.getElementById("hookPreview");
+  if (!n) {
+    hook.textContent = "Paste your script above to see exactly what viewers hear in the critical first 3 seconds.";
+  } else if (isZh) {
+    const first12 = txt.replace(/\s+/g, "").slice(0, 12);
+    hook.textContent = `“${first12}...” — 前 3 秒大约能说出 12 个字，请确保核心钩子就在这 12 字内！`;
+  } else {
+    const first8 = words.slice(0, 8).join(" ");
+    hook.textContent = `"${first8}..." — Viewers decide whether to stay in the first ~8 words (3 seconds).`;
+  }
+}
+el.addEventListener("input", calc);
+</script>
+</body>
+</html>

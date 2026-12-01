@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Online Filler Word Counter (Um, Uh, Like) — CamReady</title>
+<meta name="description" content="Count 'um', 'uh', 'like', 'you know', and 'basically' live with your microphone or pasted transcript. 100% private in your browser — zero sign-up.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="../"><span class="brand-dot"></span>CamReady</a>
+    <nav class="nav-links">
+      <a href="../#tools">All Free Tools</a>
+      <a href="wpm-calculator.html">WPM Calculator</a>
+      <a href="teleprompter.html">Teleprompter</a>
+      <a href="star-checker.html">STAR Checker</a>
+      <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/id6837192625">Get iOS App</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container" style="padding:40px 22px 68px;max-width:860px;">
+  <span class="eyebrow">Free Browser Tool · 100% Client-Side</span>
+  <h1 style="margin:0 0 10px;font-size:clamp(1.8rem,4vw,2.7rem);">Free Filler Word Counter</h1>
+  <p class="sub">Record for 30 seconds with your mic or paste any speech transcript to instantly count filler words, filler density, and speaking pace (WPM).</p>
+
+  <div class="tool-box">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+      <button id="micBtn" class="btn btn-primary" type="button">Start 30s Live Mic Check</button>
+      <select id="langSelect" style="width:auto;min-width:150px;">
+        <option value="en-US">English (US)</option>
+        <option value="zh-CN">中文（普通话）</option>
+      </select>
+      <button id="sampleBtn" class="btn btn-secondary btn-sm" type="button">Load Sample</button>
+      <button id="clearBtn" class="btn btn-secondary btn-sm" type="button">Clear</button>
+      <span id="timer" style="margin-left:auto;font-weight:800;color:var(--lime);font-variant-numeric:tabular-nums;">0:00</span>
+    </div>
+
+    <textarea id="input" rows="7" placeholder="Tap 'Start 30s Live Mic Check' or paste your transcript here..."></textarea>
+
+    <div class="stats-grid">
+      <div class="stat-tile"><div id="fillerTotal" class="stat-val">0</div><div class="stat-lbl">Total Filler Words</div></div>
+      <div class="stat-tile"><div id="wordTotal" class="stat-val">0</div><div class="stat-lbl">Words / Chars</div></div>
+      <div class="stat-tile"><div id="densityVal" class="stat-val">0%</div><div class="stat-lbl">Filler Density</div></div>
+      <div class="stat-tile"><div id="wpmVal" class="stat-val">--</div><div class="stat-lbl">Speaking Pace</div></div>
+    </div>
+
+    <div id="chipsWrap" style="margin-top:8px;"></div>
+    <p id="tipBox" style="color:var(--muted);margin:14px 0 0;font-size:0.94rem;"></p>
+  </div>
+
+  <div class="cta-banner">
+    <div>
+      <h3 style="margin:0 0 6px;">Want real-time Eye-Contact Tracking &amp; Voice AI Q&amp;A?</h3>
+      <p style="margin:0;color:var(--muted);">CamReady on iPhone tracks gaze lock at 4Hz, talks back with realistic follow-ups, and rewrites weak sentences automatically.</p>
+    </div>
+    <a class="btn btn-primary" href="https://apps.apple.com/app/id6837192625">Download CamReady iOS</a>
+  </div>
+</main>
+
+<script>
+const EN_FILLERS = ["um","uh","er","erm","ah","like","you know","basically","actually","literally","kind of","sort of","i mean"];
+const ZH_FILLERS = ["嗯","呃","然后","就是","那个"];
+
+const input = document.getElementById("input");
+const micBtn = document.getElementById("micBtn");
+const langSelect = document.getElementById("langSelect");
+const timerEl = document.getElementById("timer");
+let rec = null, running = false, startTs = 0, elapsedSec = 0, ticker = null;
+
+function analyze() {
+  const text = input.value.trim();
+  const han = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+  const words = (text.toLowerCase().match(/[a-z']+/g) || []);
+  const isZh = han > words.length;
+  const units = isZh ? han : words.length;
+
+  const hits = [];
+  if (isZh) {
+    ZH_FILLERS.forEach(w => {
+      const c = text.split(w).length - 1;
+      if (c > 0) hits.push([w, c]);
+    });
+  } else {
+    const low = text.toLowerCase();
+    EN_FILLERS.forEach(p => {
+      const re = new RegExp("\\b" + p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi");
+      const m = low.match(re);
+      if (m && m.length) hits.push([p, m.length]);
+    });
+  }
+  hits.sort((a,b) => b[1] - a[1]);
+  const totalFillers = hits.reduce((s, x) => s + x[1], 0);
+  const density = units > 0 ? ((totalFillers / units) * 100).toFixed(1) : "0.0";
+  const wpm = (elapsedSec >= 4 && units > 0) ? Math.round(units / (elapsedSec / 60)) : null;
+
+  document.getElementById("fillerTotal").textContent = totalFillers;
+  document.getElementById("wordTotal").textContent = units;
+  document.getElementById("densityVal").textContent = density + "%";
+  document.getElementById("wpmVal").textContent = wpm ? `${wpm} ${isZh ? "字/分" : "WPM"}` : "--";
+
+  const chips = document.getElementById("chipsWrap");
+  chips.innerHTML = hits.length
+    ? hits.map(([w, c]) => `<span class="chip">"${w}" ×${c}</span>`).join("")
+    : (units > 0 ? `<span class="tool-badge">Zero fillers detected — super crisp!</span>` : "");
+
+  const tip = document.getElementById("tipBox");
+  if (!units) tip.textContent = "";
+  else if (totalFillers >= 3) tip.textContent = `Coaching tip: Replace "${hits[0][0]}" with a calm 1-second silent pause to instantly sound more authoritative.`;
+  else tip.textContent = "Great control! Next step: keep your eyes locked on the top camera lens while answering live follow-ups in CamReady.";
+}
+
+input.addEventListener("input", analyze);
+document.getElementById("clearBtn").onclick = () => { input.value = ""; elapsedSec = 0; timerEl.textContent = "0:00"; analyze(); };
+document.getElementById("sampleBtn").onclick = () => {
+  elapsedSec = 22;
+  timerEl.textContent = "0:22";
+  input.value = "Hey everyone, um, today I basically wanted to show you like the fastest way to stop freezing on camera, you know, because I literally used to re-shoot every video five times.";
+  analyze();
+};
+
+micBtn.onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    alert("Live microphone recognition requires Chrome, Edge, or Safari. You can still paste any transcript directly.");
+    return;
+  }
+  if (running) {
+    rec && rec.stop();
+    return;
+  }
+  rec = new SR();
+  rec.lang = langSelect.value;
+  rec.continuous = true;
+  rec.interimResults = true;
+  const baseText = input.value ? input.value + " " : "";
+  rec.onstart = () => {
+    running = true;
+    startTs = Date.now();
+    micBtn.textContent = "Stop Recording";
+    ticker = setInterval(() => {
+      elapsedSec = Math.floor((Date.now() - startTs) / 1000);
+      timerEl.textContent = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, "0")}`;
+      if (elapsedSec >= 30) rec.stop();
+    }, 250);
+  };
+  rec.onresult = (e) => {
+    let spoken = "";
+    for (let i = 0; i < e.results.length; i++) spoken += e.results[i][0].transcript + " ";
+    input.value = (baseText + spoken).trim();
+    analyze();
+  };
+  rec.onend = () => {
+    running = false;
+    clearInterval(ticker);
+    micBtn.textContent = "Start 30s Live Mic Check";
+    analyze();
+  };
+  rec.start();
+};
+</script>
+</body>
+</html>

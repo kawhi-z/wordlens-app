@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free STAR Interview Answer Checker &amp; Scorer — CamReady</title>
+<meta name="description" content="Grade your behavioral interview answer against the STAR rubric (Situation, Task, Action, Quantified Result), pacing, and filler words instantly.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="../"><span class="brand-dot"></span>CamReady</a>
+    <nav class="nav-links">
+      <a href="../#tools">All Free Tools</a>
+      <a href="filler-counter.html">Filler Counter</a>
+      <a href="wpm-calculator.html">WPM Calculator</a>
+      <a href="teleprompter.html">Teleprompter</a>
+      <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/id6837192625">Get iOS App</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container" style="padding:40px 22px 68px;max-width:860px;">
+  <span class="eyebrow">Free Interview Prep Tool · Instant Rubric</span>
+  <h1 style="margin:0 0 10px;font-size:clamp(1.8rem,4vw,2.7rem);">STAR Interview Answer Checker</h1>
+  <p class="sub">Paste your behavioral interview answer to check whether you lead with ownership, quantified results, clean phrasing, and crisp 45–90 second pacing.</p>
+
+  <div class="tool-box">
+    <div style="display:flex;gap:10px;margin-bottom:12px;">
+      <button id="sampleBtn" class="btn btn-secondary btn-sm" type="button">Load Strong Sample</button>
+      <button id="clearBtn" class="btn btn-secondary btn-sm" type="button">Clear</button>
+    </div>
+    <textarea id="answer" rows="7" placeholder="Paste your behavioral interview answer here (e.g., 'Tell me about a time you solved a difficult problem')..."></textarea>
+
+    <div class="stats-grid">
+      <div class="stat-tile"><div id="starScore" class="stat-val">--</div><div class="stat-lbl">STAR Rubric Score</div></div>
+      <div class="stat-tile"><div id="talkTime" class="stat-val">0:00</div><div class="stat-lbl">Est. Speaking Time</div></div>
+      <div class="stat-tile"><div id="fillerCnt" class="stat-val">0</div><div class="stat-lbl">Filler Words</div></div>
+    </div>
+
+    <div id="rubricList" style="margin-top:14px;"></div>
+  </div>
+
+  <div class="cta-banner">
+    <div>
+      <h3 style="margin:0 0 6px;">Practice With an AI Hiring Manager Who Interrupts &amp; Probes</h3>
+      <p style="margin:0;color:var(--muted);">CamReady's Interview &amp; Pitch Coach speaks realistic follow-ups aloud and grades your eye contact + STAR clarity live on iPhone.</p>
+    </div>
+    <a class="btn btn-primary" href="https://apps.apple.com/app/id6837192625">Try 30-Day Interview Sprint Pass</a>
+  </div>
+</main>
+
+<script>
+const answerEl = document.getElementById("answer");
+const FILLERS = ["um","uh","like","you know","basically","actually","literally","sort of","kind of"];
+
+function evaluate() {
+  const txt = answerEl.value.trim();
+  const words = txt.match(/[A-Za-z0-9']+/g) || [];
+  const low = txt.toLowerCase();
+  if (!words.length) {
+    document.getElementById("starScore").textContent = "--";
+    document.getElementById("talkTime").textContent = "0:00";
+    document.getElementById("fillerCnt").textContent = "0";
+    document.getElementById("rubricList").innerHTML = "";
+    return;
+  }
+
+  const seconds = Math.round(words.length / 140 * 60);
+  const fillers = FILLERS.reduce((sum, f) => {
+    const m = low.match(new RegExp("\\b" + f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"));
+    return sum + (m ? m.length : 0);
+  }, 0);
+
+  const hasContext = /(when|during|quarter|team|project|launched|faced|problem|challenge)/.test(low);
+  const hasOwnership = /\b(i led|i built|i designed|i decided|i proposed|i redesigned|i shipped|i negotiated|i owned|i created|i cut)\b/.test(low);
+  const hasMetrics = /\d+\s*(%|percent|x|k|m|million|hours|days|weeks|\$)|\$\d+/.test(low);
+  const crispLength = seconds >= 30 && seconds <= 105;
+  const lowFillers = fillers <= 1;
+
+  const checks = [
+    { ok: hasContext, title: "Situation & Context Clear", detail: hasContext ? "Good framing of the challenge." : "Open with 1 crisp sentence setting the stakes." },
+    { ok: hasOwnership, title: "Personal Ownership ('I' not just 'We')", detail: hasOwnership ? "Strong first-person action verbs detected." : "Use decisive 'I built / I led / I decided' phrasing so interviewers see your exact impact." },
+    { ok: hasMetrics, title: "Quantified Result (Numbers / % / $)", detail: hasMetrics ? "Concrete measurable outcome included." : "Add at least 1 hard number (%, revenue, hours saved, latency cut)." },
+    { ok: crispLength, title: "Ideal Interview Length (30–105s)", detail: crispLength ? `Estimated ~${seconds}s — tight and engaging.` : `Estimated ~${seconds}s — aim for 45–90 seconds so panels stay locked in.` },
+    { ok: lowFillers, title: "Clean Zero-Filler Authority", detail: lowFillers ? "Confident, decisive wording." : `Detected ${fillers} filler words — trim hedging phrases.` }
+  ];
+
+  const score = Math.round((checks.filter(c => c.ok).length / checks.length) * 100);
+  document.getElementById("starScore").textContent = score + "/100";
+  document.getElementById("talkTime").textContent = `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
+  document.getElementById("fillerCnt").textContent = fillers;
+  document.getElementById("rubricList").innerHTML = checks.map(c => `
+    <div class="check-item">
+      <div class="${c.ok ? "check-pass" : "check-miss"}">${c.ok ? "✓" : "!"}</div>
+      <div><strong>${c.title}</strong><div style="color:var(--muted);font-size:0.88rem;">${c.detail}</div></div>
+    </div>
+  `).join("");
+}
+
+answerEl.addEventListener("input", evaluate);
+document.getElementById("clearBtn").onclick = () => { answerEl.value = ""; evaluate(); };
+document.getElementById("sampleBtn").onclick = () => {
+  answerEl.value = "During Q3 our mobile checkout drop-off spiked by 18% after a redesign. As lead engineer, I audited the top funnel screens, identified a 2.4-second latency stall on payment validation, and I redesigned the retry pipeline with optimistic caching in 5 days. As a result, checkout conversion increased by 24% and recovered $340K in monthly revenue.";
+  evaluate();
+};
+</script>
+</body>
+</html>
