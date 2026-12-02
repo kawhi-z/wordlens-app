@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6837192625">
 <title>Free Online Teleprompter (No Sign-Up) — CamReady</title>
 <meta name="description" content="Free browser teleprompter with smooth scrolling, adjustable speed, font size, horizontal mirror mode, and spacebar pause. Zero login, 100% private.">
+<link rel="canonical" href="https://kawhi-z.github.io/wordlens-app/tools/teleprompter.html">
+<meta property="og:title" content="Free Online Teleprompter (No Sign-Up) — CamReady">
+<meta property="og:description" content="Smooth browser teleprompter with adjustable scroll speed, font size, mirror mode, and spacebar pause.">
+<meta property="og:image" content="https://kawhi-z.github.io/wordlens-app/og-preview.png">
 <link rel="stylesheet" href="../style.css">
 <style>
   .prompter-stage {
@@ -43,7 +48,7 @@
   .controls label { font-size:0.86rem; color:var(--muted); display:flex; align-items:center; gap:8px; }
 </style>
 </head>
-<body>
+<body data-ct="tool_teleprompter">
 <header class="nav">
   <div class="container nav-inner">
     <a class="brand" href="../"><span class="brand-dot"></span>CamReady</a>
@@ -98,7 +103,7 @@ const speedEl = document.getElementById("speed");
 const sizeEl = document.getElementById("fontSize");
 const mirrorBtn = document.getElementById("mirrorBtn");
 
-let playing = false, lastTs = 0, mirrored = false;
+let playing = false, lastTs = 0, mirrored = false, scrollPos = 0;
 function sync() { scroller.textContent = editor.value; }
 sync();
 editor.addEventListener("input", sync);
@@ -109,12 +114,16 @@ mirrorBtn.onclick = () => {
   scroller.classList.toggle("mirrored", mirrored);
   mirrorBtn.textContent = "Mirror: " + (mirrored ? "On" : "Off");
 };
-document.getElementById("resetBtn").onclick = () => { scroller.scrollTop = 0; };
+document.getElementById("resetBtn").onclick = () => { scrollPos = 0; scroller.scrollTop = 0; };
 
 function togglePlay() {
   playing = !playing;
   playBtn.textContent = playing ? "Pause (Space)" : "Play (Space)";
-  if (playing) { lastTs = performance.now(); requestAnimationFrame(step); }
+  if (playing) {
+    scrollPos = scroller.scrollTop;
+    lastTs = performance.now();
+    requestAnimationFrame(step);
+  }
 }
 playBtn.onclick = togglePlay;
 window.addEventListener("keydown", (e) => {
@@ -126,9 +135,10 @@ window.addEventListener("keydown", (e) => {
 
 function step(ts) {
   if (!playing) return;
-  const dt = (ts - lastTs) / 1000;
+  const dt = Math.min(0.1, (ts - lastTs) / 1000);
   lastTs = ts;
-  scroller.scrollTop += Number(speedEl.value) * dt;
+  scrollPos += Number(speedEl.value) * dt;
+  scroller.scrollTop = scrollPos;
   if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) {
     playing = false;
     playBtn.textContent = "Play (Space)";
@@ -137,5 +147,6 @@ function step(ts) {
   requestAnimationFrame(step);
 }
 </script>
+<script src="../ref.js"></script>
 </body>
 </html>

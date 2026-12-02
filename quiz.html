@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6837192625">
+<title>60-Second Camera Confidence Quiz — CamReady</title>
+<meta name="description" content="Find your Camera Persona Archetype, estimated Camera Score, and personalized 14-day speaking confidence plan in 60 seconds.">
+<link rel="canonical" href="https://kawhi-z.github.io/wordlens-app/quiz.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What's Your Camera Confidence Score? (60s Quiz) — CamReady">
+<meta property="og:description" content="Discover your speaking archetype and get a custom 14-day camera confidence roadmap in 60 seconds.">
+<meta property="og:url" content="https://kawhi-z.github.io/wordlens-app/quiz.html">
+<meta property="og:image" content="https://kawhi-z.github.io/wordlens-app/og-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<style>
+  .quiz-wrap { max-width: 680px; margin: 0 auto; padding: 38px 20px 72px; }
+  .q-progress { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-bottom: 24px; }
+  .q-bar { height: 100%; background: var(--lime); width: 20%; transition: width .25s ease; }
+  .q-opt {
+    width: 100%; text-align: left; padding: 16px 18px; margin-bottom: 11px;
+    border-radius: 16px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-size: 1rem; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+  .q-opt:hover { border-color: rgba(215,243,107,0.6); background: var(--surface-raised); transform: translateY(-1px); }
+  .q-score-ring {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 124px; height: 124px; border-radius: 999px;
+    border: 8px solid var(--lime); background: rgba(215,243,107,0.08);
+    margin: 14px 0;
+  }
+  .q-score-num { font-size: 2.5rem; font-weight: 900; line-height: 1; }
+  .q-plan-item { padding: 12px 14px; border-radius: 12px; background: var(--surface-raised); margin-top: 8px; font-size: 0.94rem; }
+</style>
+</head>
+<body data-ct="web_quiz">
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="./"><span class="brand-dot"></span>CamReady</a>
+    <nav class="nav-links">
+      <a href="./#tools">Free Tools</a>
+      <a href="creators.html">Creators (30%)</a>
+      <a class="btn btn-primary btn-sm" href="https://apps.apple.com/app/id6837192625">Download iOS</a>
+    </nav>
+  </div>
+</header>
+
+<main class="quiz-wrap">
+  <div class="q-progress"><div id="qBar" class="q-bar"></div></div>
+  <div id="quizCard" class="tool-box"></div>
+</main>
+
+<script>
+const QUESTIONS = [
+  {
+    id: "goal",
+    eyebrow: "Question 1 of 5",
+    title: "What are you preparing to speak on camera for?",
+    options: [
+      { label: "Short-form & creator videos", val: "creator", score: 0 },
+      { label: "Job interviews & video pitches", val: "interview", score: 2 },
+      { label: "Live selling & product demos", val: "selling", score: 0 },
+      { label: "Public speaking & daily confidence", val: "speaking", score: -2 }
+    ]
+  },
+  {
+    id: "blocker",
+    eyebrow: "Question 2 of 5",
+    title: "What hits you hardest the moment the red Record light turns on?",
+    options: [
+      { label: "My mind goes blank mid-sentence", val: "blank", score: -12, archetype: "Hesitant Opener" },
+      { label: "Too many 'um / like / you know' fillers", val: "fillers", score: -9, archetype: "Filler Machine" },
+      { label: "I stare at my own face and lose eye contact", val: "eye", score: -10, archetype: "Lens Avoider" },
+      { label: "I rush too fast when people ask tough follow-ups", val: "rush", score: -7, archetype: "Speed Rambler" }
+    ]
+  },
+  {
+    id: "retakes",
+    eyebrow: "Question 3 of 5",
+    title: "How many takes does a 60-second video usually take you?",
+    options: [
+      { label: "10+ takes — and I still rarely post", val: "10+", score: -12 },
+      { label: "4–9 takes before one feels decent", val: "4-9", score: -6 },
+      { label: "2–3 takes", val: "2-3", score: 4 },
+      { label: "Usually 1 take, just want sharper authority", val: "1", score: 12 }
+    ]
+  },
+  {
+    id: "watching",
+    eyebrow: "Question 4 of 5",
+    title: "How do you feel watching your own recordings back?",
+    options: [
+      { label: "I cringe and close it within 5 seconds", val: "cringe", score: -10 },
+      { label: "Uncomfortable with my voice or eye contact", val: "uncomfortable", score: -4 },
+      { label: "Mostly fine — I notice specific habits to fix", val: "neutral", score: 6 }
+    ]
+  },
+  {
+    id: "pace",
+    eyebrow: "Question 5 of 5",
+    title: "Can you commit 2 private minutes a day for 14 days?",
+    options: [
+      { label: "Yes — give me my 14-day roadmap", val: "daily", score: 6 },
+      { label: "3–4 times a week works best for me", val: "3x", score: 4 },
+      { label: "I have a big interview or launch coming up soon", val: "sprint", score: 5 }
+    ]
+  }
+];
+
+let idx = 0;
+const answers = {};
+const box = document.getElementById("quizCard");
+const bar = document.getElementById("qBar");
+
+function renderQuestion() {
+  const q = QUESTIONS[idx];
+  bar.style.width = `${Math.round(((idx + 1) / (QUESTIONS.length + 1)) * 100)}%`;
+  box.innerHTML = `
+    <span class="eyebrow">${q.eyebrow}</span>
+    <h1 style="margin:0 0 18px;font-size:1.75rem;line-height:1.2;">${q.title}</h1>
+    <div>
+      ${q.options.map((o, i) => `<button class="q-opt" data-i="${i}"><span>${o.label}</span><span style="color:var(--lime);">→</span></button>`).join("")}
+    </div>
+  `;
+  box.querySelectorAll(".q-opt").forEach(btn => {
+    btn.onclick = () => {
+      answers[q.id] = q.options[Number(btn.dataset.i)];
+      idx++;
+      if (idx < QUESTIONS.length) renderQuestion();
+      else renderResult();
+    };
+  });
+}
+
+function renderResult() {
+  bar.style.width = "100%";
+  const raw = 66 + Object.values(answers).reduce((s, a) => s + (a.score || 0), 0);
+  const baseline = Math.max(38, Math.min(82, raw));
+  const target = Math.min(96, Math.max(baseline + 24, 86));
+  const archetype = (answers.blocker && answers.blocker.archetype) || "Steady Builder";
+  const isInterview = answers.goal && answers.goal.val === "interview";
+  const planNote = isInterview
+    ? "30-Day Interview Sprint Pass recommended (one-time payment, zero auto-renewal)."
+    : "Annual Plan with 3-day free trial unlocks your full 14-day AI voice rehearsal roadmap.";
+
+  box.innerHTML = `
+    <span class="eyebrow">Your 60-Second Camera Diagnostic</span>
+    <h1 style="margin:0 0 6px;font-size:1.85rem;">Archetype: <span style="color:var(--lime);">${archetype}</span></h1>
+    <p class="sub" style="margin-bottom:14px;">Estimated baseline based on your answers — run a live 30-second lens scan in CamReady for exact eye-contact &amp; filler metrics.</p>
+
+    <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:10px 0 18px;">
+      <div class="q-score-ring">
+        <span class="q-score-num">${baseline}</span>
+        <span style="font-size:0.75rem;color:var(--muted);">EST. SCORE</span>
+      </div>
+      <div style="flex:1;min-width:220px;">
+        <div style="font-weight:800;font-size:1.15rem;">14-Day Projection: <span style="color:var(--lime);">${baseline} → ${target}+</span></div>
+        <div class="q-plan-item"><strong>Days 1–4:</strong> Mirror-Off desensitization + lens anchor drills</div>
+        <div class="q-plan-item"><strong>Days 5–9:</strong> Live voice AI Q&amp;A + zero-filler cadence training</div>
+        <div class="q-plan-item"><strong>Days 10–14:</strong> Tough objections + Day 1 vs Day 14 split-screen proof</div>
+      </div>
+    </div>
+
+    <p style="color:var(--muted);font-size:0.9rem;margin:0 0 16px;">${planNote}</p>
+    <div class="cta-row" style="margin-bottom:10px;">
+      <a class="btn btn-primary" href="https://apps.apple.com/app/id6837192625?ct=web_quiz_${archetype.toLowerCase().replace(/\s+/g,'_')}&mt=8">Measure My Live Score on iPhone →</a>
+      <button class="btn btn-secondary" type="button" onclick="location.reload()">Retake Quiz</button>
+    </div>
+  `;
+}
+
+renderQuestion();
+</script>
+<script src="ref.js"></script>
+</body>
+</html>

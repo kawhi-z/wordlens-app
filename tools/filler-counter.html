@@ -3,11 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6837192625">
 <title>Free Online Filler Word Counter (Um, Uh, Like) — CamReady</title>
 <meta name="description" content="Count 'um', 'uh', 'like', 'you know', and 'basically' live with your microphone or pasted transcript. 100% private in your browser — zero sign-up.">
+<link rel="canonical" href="https://kawhi-z.github.io/wordlens-app/tools/filler-counter.html">
+<meta property="og:title" content="Free Online Filler Word Counter — CamReady">
+<meta property="og:description" content="Count 'um', 'uh', 'like', and 'you know' live with your mic or pasted transcript in 30 seconds.">
+<meta property="og:image" content="https://kawhi-z.github.io/wordlens-app/og-preview.png">
 <link rel="stylesheet" href="../style.css">
 </head>
-<body>
+<body data-ct="tool_filler_counter">
 <header class="nav">
   <div class="container nav-inner">
     <a class="brand" href="../"><span class="brand-dot"></span>CamReady</a>
@@ -152,14 +157,32 @@ micBtn.onclick = () => {
     input.value = (baseText + spoken).trim();
     analyze();
   };
+  rec.onerror = (e) => {
+    running = false;
+    clearInterval(ticker);
+    micBtn.textContent = "Start 30s Live Mic Check";
+    const tip = document.getElementById("tipBox");
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      tip.textContent = "Microphone access was blocked in your browser. Allow mic access in address bar settings, or paste your transcript directly.";
+    } else if (e.error === "no-speech") {
+      tip.textContent = "No speech detected — check your microphone input and try speaking a little closer.";
+    } else {
+      tip.textContent = "Speech recognition interrupted (" + e.error + "). You can retry or paste any transcript directly.";
+    }
+  };
   rec.onend = () => {
     running = false;
     clearInterval(ticker);
     micBtn.textContent = "Start 30s Live Mic Check";
     analyze();
   };
-  rec.start();
+  try {
+    rec.start();
+  } catch (err) {
+    document.getElementById("tipBox").textContent = "Could not start microphone: " + err.message;
+  }
 };
 </script>
+<script src="../ref.js"></script>
 </body>
 </html>

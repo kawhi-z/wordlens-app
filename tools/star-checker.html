@@ -3,11 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6837192625">
 <title>Free STAR Interview Answer Checker &amp; Scorer — CamReady</title>
 <meta name="description" content="Grade your behavioral interview answer against the STAR rubric (Situation, Task, Action, Quantified Result), pacing, and filler words instantly.">
+<link rel="canonical" href="https://kawhi-z.github.io/wordlens-app/tools/star-checker.html">
+<meta property="og:title" content="Free STAR Interview Answer Checker — CamReady">
+<meta property="og:description" content="Score any English or Chinese behavioral interview answer against the STAR rubric instantly.">
+<meta property="og:image" content="https://kawhi-z.github.io/wordlens-app/og-preview.png">
 <link rel="stylesheet" href="../style.css">
 </head>
-<body>
+<body data-ct="tool_star_checker">
 <header class="nav">
   <div class="container nav-inner">
     <a class="brand" href="../"><span class="brand-dot"></span>CamReady</a>
@@ -53,13 +58,17 @@
 
 <script>
 const answerEl = document.getElementById("answer");
-const FILLERS = ["um","uh","like","you know","basically","actually","literally","sort of","kind of"];
+const EN_FILLERS = ["um","uh","like","you know","basically","actually","literally","sort of","kind of"];
+const ZH_FILLERS = ["嗯","呃","然后","就是","那个"];
 
 function evaluate() {
   const txt = answerEl.value.trim();
+  const han = (txt.match(/[\u4e00-\u9fff]/g) || []).length;
   const words = txt.match(/[A-Za-z0-9']+/g) || [];
+  const isZh = han > words.length;
+  const unitCount = isZh ? han : words.length;
   const low = txt.toLowerCase();
-  if (!words.length) {
+  if (!unitCount) {
     document.getElementById("starScore").textContent = "--";
     document.getElementById("talkTime").textContent = "0:00";
     document.getElementById("fillerCnt").textContent = "0";
@@ -67,23 +76,31 @@ function evaluate() {
     return;
   }
 
-  const seconds = Math.round(words.length / 140 * 60);
-  const fillers = FILLERS.reduce((sum, f) => {
-    const m = low.match(new RegExp("\\b" + f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"));
-    return sum + (m ? m.length : 0);
-  }, 0);
+  const seconds = Math.round(unitCount / (isZh ? 230 : 140) * 60);
+  const fillers = isZh
+    ? ZH_FILLERS.reduce((sum, f) => sum + (txt.split(f).length - 1), 0)
+    : EN_FILLERS.reduce((sum, f) => {
+        const m = low.match(new RegExp("\\b" + f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi"));
+        return sum + (m ? m.length : 0);
+      }, 0);
 
-  const hasContext = /(when|during|quarter|team|project|launched|faced|problem|challenge)/.test(low);
-  const hasOwnership = /\b(i led|i built|i designed|i decided|i proposed|i redesigned|i shipped|i negotiated|i owned|i created|i cut)\b/.test(low);
-  const hasMetrics = /\d+\s*(%|percent|x|k|m|million|hours|days|weeks|\$)|\$\d+/.test(low);
-  const crispLength = seconds >= 30 && seconds <= 105;
+  const hasContext = isZh
+    ? /(季度|项目|团队|上线|挑战|背景|当时|痛点|问题|负责)/.test(txt)
+    : /(when|during|quarter|team|project|launched|faced|problem|challenge)/.test(low);
+  const hasOwnership = isZh
+    ? /(我主导|我负责|我设计|我重构|我推动|我优化|我搭建|我制定|我解决|我独立)/.test(txt)
+    : /\b(i led|i built|i designed|i decided|i proposed|i redesigned|i shipped|i negotiated|i owned|i created|i cut)\b/.test(low);
+  const hasMetrics = isZh
+    ? /(\d+\s*(%|倍|万|天|周|小时|个)|百分之|提升|增长|降低)/.test(txt)
+    : /\d+\s*(%|percent|x|k|m|million|hours|days|weeks|\$)|\$\d+/.test(low);
+  const crispLength = seconds >= 25 && seconds <= 105;
   const lowFillers = fillers <= 1;
 
   const checks = [
     { ok: hasContext, title: "Situation & Context Clear", detail: hasContext ? "Good framing of the challenge." : "Open with 1 crisp sentence setting the stakes." },
-    { ok: hasOwnership, title: "Personal Ownership ('I' not just 'We')", detail: hasOwnership ? "Strong first-person action verbs detected." : "Use decisive 'I built / I led / I decided' phrasing so interviewers see your exact impact." },
+    { ok: hasOwnership, title: "Personal Ownership ('I' not just 'We')", detail: hasOwnership ? "Strong first-person action verbs detected." : "Use decisive 'I built / I led / 我主导' phrasing so interviewers see your exact impact." },
     { ok: hasMetrics, title: "Quantified Result (Numbers / % / $)", detail: hasMetrics ? "Concrete measurable outcome included." : "Add at least 1 hard number (%, revenue, hours saved, latency cut)." },
-    { ok: crispLength, title: "Ideal Interview Length (30–105s)", detail: crispLength ? `Estimated ~${seconds}s — tight and engaging.` : `Estimated ~${seconds}s — aim for 45–90 seconds so panels stay locked in.` },
+    { ok: crispLength, title: "Ideal Interview Length (25–105s)", detail: crispLength ? `Estimated ~${seconds}s — tight and engaging.` : `Estimated ~${seconds}s — aim for 45–90 seconds so panels stay locked in.` },
     { ok: lowFillers, title: "Clean Zero-Filler Authority", detail: lowFillers ? "Confident, decisive wording." : `Detected ${fillers} filler words — trim hedging phrases.` }
   ];
 
@@ -106,5 +123,6 @@ document.getElementById("sampleBtn").onclick = () => {
   evaluate();
 };
 </script>
+<script src="../ref.js"></script>
 </body>
 </html>
